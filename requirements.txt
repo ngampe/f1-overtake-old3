@@ -5,4 +5,6 @@ scikit-learn
 pandas
 numpy
 matplotlib
+scipy
+shap
 google-genai

@@ -4,6 +4,7 @@
 #   bash scripts/reproduce.sh baselines   #chkpt 2 baselines, 5 circuit splits
 #   bash scripts/reproduce.sh agent       #chkpt 3 ReAct agent vs grid vs Optuna (needs API KEY)
 #   bash scripts/reproduce.sh demo        #batch demo from a saved checkpoint, no API key
+#   bash scripts/reproduce.sh shap        #SHAP feature attributions from the saved checkpoints, no API key
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,8 +27,11 @@ case "${1:-test}" in
   demo)
     python agent.py demo --data-dir data --out results_agent --seed 0 --n 10
     ;;
+  shap)
+    python shap_analysis.py --data-dir data --agent-dir results_agent --out results_shap
+    ;;
   *)
-    echo "usage: bash scripts/reproduce.sh {test|baselines|agent|demo}" >&2
+    echo "usage: bash scripts/reproduce.sh {test|baselines|agent|demo|shap}" >&2
     exit 1
     ;;
 esac

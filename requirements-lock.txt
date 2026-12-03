@@ -25,6 +25,7 @@ kiwisolver==1.5.1
 Mako==1.4.3
 MarkupSafe==3.0.4
 matplotlib==3.11.2
+shap==0.54.1
 msgpack==1.2.4
 narwhals==2.29.0
 numpy==2.5.5

@@ -24,13 +24,15 @@ Given an overtake attempt in a Formula 1 race, can we predict from telemetry bef
 ├── baseline.py            # data download and event detection, baselines, evaluation, report
 ├── agent.py               # Gemini ReAct tuning agent
 ├── diagnose.py            # label validation check
+├── shap_analysis.py       # SHAP feature attributions
 ├── data/                  # processed attempts
 ├── results_seed0..4/      # baseline run
 ├── results_agent/         # agent runs
 │   └── ckpt/              # saved XGBoost models
+├── results_shap/          # SHAP tables and figures
 ├── report/                # baseline tables and figures
 ├── docs/                  # figures used in this README
-├── scripts/reproduce.sh   # test, baselines, agent, demo
+├── scripts/reproduce.sh   # test, baselines, agent, demo, shap
 ├── requirements.txt       # direct dependencies
 └── requirements-lock.txt  # exact versions from a clean environment
 ```
@@ -132,9 +134,38 @@ More figures are in `report/`.
 - Most of the variance comes from which specific circuits are held out.
 - XGBoost shows mild circuit memorization so it is suggestive but not conclusive with five splits.
 
+## SHAP feature attributions
+
+Shows which features the tuned XGBoost models rely on. It uses the saved checkpoints in `results_agent/ckpt`, only looks at the test circuits of each split, and needs no API key.
+
+```bash
+bash scripts/reproduce.sh shap
+# or: python shap_analysis.py
+```
+
+Share of mean |SHAP| on test circuits, agent models (3 runs per split averaged), mean over the five splits:
+
+| Feature | Share |
+|---|---|
+| gap_s | 0.28 |
+| tyre_age_diff (attacker minus defender) | 0.13 |
+| gap_m | 0.13 |
+| speed_diff_kmh | 0.08 |
+| att_tyre_age | 0.07 |
+| drs_eligible | 0.07 |
+
+![SHAP importance](results_shap/fig_shap_importance.png)
+
+- The same three features are the top three in every split.
+- The agent, Optuna and grid models rank the features almost the same (Spearman 0.95 to 0.99 within each split), so the tuners change the hyperparameters but not what the model relies on.
+- A smaller gap, fresher attacker tyres compared to the defender and DRS eligibility push the predicted success up. `gap_s` and `gap_m` are closely related so the credit is split between them.
+- SHAP explains the model, not what causes an overtake. For example older defender tyres lowering the score is probably mixed up with the stage of the race.
+
+Files: `results_shap/shap_importance.csv`, `shap_agreement.csv`, `fig_shap_importance.png`, `fig_shap_beeswarm_seed0.png`.
+
 ## Limitations and future work
 
-Only green-flag events are included, the labels are automated, and there are five circuit splits rather than full leave-one-circuit-out. SHAP feature attributions and leave-one-circuit-out evaluation are planned for the final study.
+Only green-flag events are included, the labels are automated, and there are five circuit splits rather than full leave-one-circuit-out. Leave-one-circuit-out evaluation is still planned for the final study.
 
 ## References and acknowledgments
 
