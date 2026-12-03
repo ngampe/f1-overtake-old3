@@ -163,9 +163,37 @@ Share of mean |SHAP| on test circuits, agent models (3 runs per split averaged),
 
 Files: `results_shap/shap_importance.csv`, `shap_agreement.csv`, `fig_shap_importance.png`, `fig_shap_beeswarm_seed0.png`.
 
+## Leave-one-circuit-out
+
+The five circuit splits are noisy (split-to-split sd of about 0.11), so this holds out each of the 24 circuits in turn. Of the other 23 circuits, four are used for validation (tuning and the F1 threshold) and 19 for training. Grid search and Optuna are tuned again inside every fold.
+
+```bash
+python loco.py run --shard 0 --nshards 1    # about 5 to 10 minutes, saves results_loco/fold_*.json
+python loco.py report                       # table and figure
+```
+
+Mean PR-AUC over the 24 held-out circuits:
+
+| Method | Mean | sd | Beats gap heuristic |
+|---|---|---|---|
+| Gap heuristic | 0.400 | 0.126 | n/a |
+| Logistic regression | 0.496 | 0.178 | 21/24 |
+| XGBoost (grid) | 0.503 | 0.173 | 20/24 |
+| XGBoost (Optuna) | 0.511 | 0.165 | 21/24 |
+
+![Leave-one-circuit-out](results_loco/fig_loco.png)
+
+- Optuna is ahead of logistic regression by 0.015 ± 0.009 and of grid search by 0.008 ± 0.005 (standard errors over circuits), better on 15 of 24 circuits in both cases. That is within the noise.
+- Optuna falls below the gap heuristic at three circuits: Monaco, Melbourne and Miami. PR-AUC goes up with the circuit's success rate (Spearman 0.62).
+- The agent was not run again here (it would need about 700 Gemini calls). Its final configurations from the five splits are reused for the 19 circuits that were test circuits in a split, so they never saw that circuit. They are not tuned for each fold, so this is **not** a like-for-like comparison with Optuna: the agent configurations score 0.483 and Optuna 0.494 on the same 19 circuits. The fair agent comparison is the five-split table above.
+- Per-circuit numbers use far fewer events than the split-level table, so they are not directly comparable to it.
+- Optuna's search is random and can come out slightly differently on another machine or library version (a rerun gave 0.508 instead of 0.511).
+
+Files: `results_loco/table_loco.md`, `loco_per_circuit_pr_auc.csv`, `fig_loco.png`, and one `fold_*.json` per circuit.
+
 ## Limitations and future work
 
-Only green-flag events are included, the labels are automated, and there are five circuit splits rather than full leave-one-circuit-out. Leave-one-circuit-out evaluation is still planned for the final study.
+Only green-flag events are included, the labels are automated, and there are five circuit splits rather than full leave-one-circuit-out. The label precision still needs a manual audit (`audit_sample.py` is not in this repo yet).
 
 ## References and acknowledgments
 
