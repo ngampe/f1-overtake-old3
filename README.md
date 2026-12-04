@@ -199,9 +199,10 @@ Only green-flag events are included, the labels are automated, and there are fiv
 
 This code builds on the following open-source work and ideas, and I thank their authors:
 
-- Schaefer, P. and the FastF1 contributors. *FastF1*, https://github.com/theOehrly/Fast-F1 (race telemetry and timing data).
+- FastF1 contributors (theOehrly). *FastF1*, https://github.com/theOehrly/Fast-F1 (race telemetry and timing data).
 - Chen, T. and Guestrin, C. XGBoost: A Scalable Tree Boosting System. *KDD*, 2016.
 - Akiba, T., Sano, S., Yanase, T., Ohta, T. and Koyama, M. Optuna: A Next-generation Hyperparameter Optimization Framework. *KDD*, 2019.
+- Lundberg, S. M. and Lee, S.-I. A Unified Approach to Interpreting Model Predictions. *Advances in Neural Information Processing Systems 30 (NeurIPS)*, 2017, pp. 4765-4774.
 - Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K. and Cao, Y. ReAct: Synergizing Reasoning and Acting in Language Models. *ICLR*, 2023.
 - Pedregosa, F. et al. Scikit-learn: Machine Learning in Python. *JMLR* 12, 2011.
 - Tulabandhula, T. and Rudin, C. Tire Changes, Fresh Air, and Yellow Flags: Challenges in Predictive Analytics for Professional Racing. *Big Data* 2(2), 2014 (motivating prior work on race prediction).
