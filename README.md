@@ -218,7 +218,7 @@ F1 timing data is accessed through FastF1 and is used here for coursework.
 | Success | 25 / 30 | 0.83 | 0.70-0.97 |
 | Failure | 29 / 30 | 0.97 | 0.90-1.00 |
 
-- The five wrong successes (rows 21, 29, 33, 42, 43) were attempts where no lasting pass happened. Row 33 had a lapped defender.
+- The five wrong successes (rows 21, 29, 33, 42, 43) were attempts where no lasting pass happened. Row 33 had a lapped defender, so the lapped-defender exclusion in the attempt definition does not catch every lapped car; a few such attempts may remain in the data.
 - The one wrong failure (row 9) was a pass that held.
 - The sample is balanced 30/30, not drawn at the 7% base rate, so these rates are not dataset-wide error rates. Because positives are rare, even a few percent of mislabelled failures could matter in absolute terms.
 - Model comparisons use the same labels for every method. The audit does not show that the ranking of methods is unaffected by label noise; that was not tested.
