@@ -193,7 +193,7 @@ Files: `results_loco/table_loco.md`, `loco_per_circuit_pr_auc.csv`, `fig_loco.pn
 
 ## Limitations and future work
 
-Only green-flag events are included, the labels are automated, and there are five circuit splits rather than full leave-one-circuit-out. The label precision still needs a manual audit (`audit_sample.py` is not in this repo yet).
+Only green-flag events are included, the labels are automated, and there are five circuit splits rather than full leave-one-circuit-out. Labels are automated; a manual audit of 60 attempts (see [Label audit](#label-audit)) found about 83% precision on labelled successes.
 
 ## References and acknowledgments
 
@@ -208,3 +208,19 @@ This code builds on the following open-source work and ideas, and I thank their 
 - The tuning agent calls Google Gemini through the `google-genai` SDK.
 
 F1 timing data is accessed through FastF1 and is used here for coursework.
+
+## Label audit
+
+`audit_sample.py` draws 60 attempts (30 labelled successes, 30 labelled failures, at most 3 per circuit and label, seed 0) and builds `audit/audit_sheet.csv` with official lap positions, pit flags and a watch list. 16 rows needed a manual check against race footage; the other 44 were confirmed only against lap data, so they are weaker evidence. Verdicts are in `audit/verdicts.txt`.
+
+| Labelled | Correct | Rate | ~95% CI |
+|---|---|---|---|
+| Success | 25 / 30 | 0.83 | 0.70-0.97 |
+| Failure | 29 / 30 | 0.97 | 0.90-1.00 |
+
+- The five wrong successes (rows 21, 29, 33, 42, 43) were attempts where no lasting pass happened. Row 33 had a lapped defender.
+- The one wrong failure (row 9) was a pass that held.
+- The sample is balanced 30/30, not drawn at the 7% base rate, so these rates are not dataset-wide error rates. Because positives are rare, even a few percent of mislabelled failures could matter in absolute terms.
+- Model comparisons use the same labels for every method. The audit does not show that the ranking of methods is unaffected by label noise; that was not tested.
+
+Reproduce: `python audit_sample.py sample`, `context`, then fill `audit/verdicts.txt` and run `score`.
